@@ -2,8 +2,7 @@ schema_version: 1
 
 context:
   version: "0.9.0"
-  revision: 89c4a0697e29ca013f09dea9279ea968ce742bb8
-  sha256: "645a78404286905f92d617489d16c37ee8449dc038ac904f37a78766e5332d22"
+  sha256: "f405c98d5dfcdabf4345c57a8ec503532e18a4c8c86ab8db140c7637e11492d9"
   # CMakeLists.txt FetchContent GIT_TAG for corrosion. Independent of version.
   corrosion_version: "0.6.1"
   corrosion_sha256: "e9e95b1ee2bad52681f347993fb1a5af5cce458c5ce8a2636c9e476e4babf8e3"
@@ -13,7 +12,7 @@ recipe:
   version: ${{ version }}
 
 source:
-  - url: https://github.com/HaoZeke/rgsaddle/archive/${{ revision }}.tar.gz
+  - url: https://github.com/OmniPotentRPC/rgsaddle/archive/refs/tags/v${{ version }}.tar.gz
     sha256: ${{ sha256 }}
     patches:
       - patches/0001-skip-nanobind-stubgen-when-cross-compiling.patch
