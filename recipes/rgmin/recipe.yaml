@@ -26,9 +26,6 @@ outputs:
       variant:
         ignore_keys:
           - python
-      # 0.x may break on minor bumps. Patch updates stay compatible.
-      run_exports:
-        - ${{ pin_subpackage('librgmin', upper_bound='x.x') }}
       script:
         - if: unix
           then:
@@ -37,6 +34,9 @@ outputs:
           then:
             - 'call "%RECIPE_DIR%\build-librgmin.bat"'
     requirements:
+      # 0.x may break on minor bumps. Patch updates stay compatible.
+      run_exports:
+        - ${{ pin_subpackage('librgmin', upper_bound='x.x') }}
       build:
         - ${{ compiler('c') }}
         - ${{ stdlib('c') }}
@@ -119,9 +119,6 @@ outputs:
         - THIRDPARTY.yml
       documentation: https://omnipotentrpc.github.io/rgmin/
       repository: https://github.com/OmniPotentRPC/rgmin
-    extra:
-      recipe-maintainers:
-        - HaoZeke
 
   - package:
       name: rgmin
@@ -158,7 +155,7 @@ outputs:
         - scikit-build-core >=1.1
         - numpy
         # Matches the corrosion v0.6.1 pin removed from CMakeLists.txt.
-        - corrosion 0.6.1
+        - corrosion ==0.6.1
       run:
         - python
         - numpy >=1.24
@@ -192,9 +189,6 @@ outputs:
         - THIRDPARTY.yml
       documentation: https://omnipotentrpc.github.io/rgmin/
       repository: https://github.com/OmniPotentRPC/rgmin
-    extra:
-      recipe-maintainers:
-        - HaoZeke
 
 extra:
   recipe-maintainers:
