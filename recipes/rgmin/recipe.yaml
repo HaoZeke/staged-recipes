@@ -2,15 +2,14 @@ schema_version: 1
 
 context:
   version: "0.10.0"
-  revision: 561183148b303e634fd16e1d0a8827a20a46d8fd
 
 recipe:
   name: rgmin
   version: ${{ version }}
 
 source:
-  url: https://github.com/HaoZeke/rgmin/archive/${{ revision }}.tar.gz
-  sha256: 507f97d5a753c8efe8b62b9038832b5a5ad82b0dcfa2f9b649974d0af4615754
+  url: https://github.com/OmniPotentRPC/rgmin/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: b14b3951f1fca035e1929d860e9acf27d72c12ab081343ebf06703b0ba2ef251
   # CMakeLists.txt fetches corrosion v0.6.1. Use the conda-forge package,
   # which is that tag, instead of cloning during the build.
   patches:
