@@ -58,12 +58,13 @@ outputs:
               then: librgsaddle.so
             - if: osx
               then: librgsaddle.dylib
-            - if: unix
-              then: pkgconfig/rgsaddle.pc
             - if: win
               then: rgsaddle.dll.lib
+          files:
+            - if: unix
+              then: lib/pkgconfig/rgsaddle.pc
             - if: win
-              then: pkgconfig/rgsaddle.pc
+              then: Library/lib/pkgconfig/rgsaddle.pc
           bin:
             - if: win
               then: rgsaddle.dll
