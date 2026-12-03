@@ -1,0 +1,3 @@
+# The repository marks *.patch binary. Keep this source patch as text so a
+# review diff stays readable, and keep LF so `patch` still applies it.
+0001-use-installed-corrosion.patch text diff eol=lf

@@ -1,0 +1,201 @@
+schema_version: 1
+
+context:
+  version: "0.10.0"
+  revision: 561183148b303e634fd16e1d0a8827a20a46d8fd
+
+recipe:
+  name: rgmin
+  version: ${{ version }}
+
+source:
+  url: https://github.com/HaoZeke/rgmin/archive/${{ revision }}.tar.gz
+  sha256: 507f97d5a753c8efe8b62b9038832b5a5ad82b0dcfa2f9b649974d0af4615754
+  # CMakeLists.txt fetches corrosion v0.6.1. Use the conda-forge package,
+  # which is that tag, instead of cloning during the build.
+  patches:
+    - 0001-use-installed-corrosion.patch
+
+outputs:
+  - package:
+      name: librgmin
+    build:
+      number: 0
+      # python is only used to rewrite the pkg-config alias. The library
+      # does not link it, so the python variant must not multiply the package.
+      variant:
+        ignore_keys:
+          - python
+      # 0.x may break on minor bumps. Patch updates stay compatible.
+      run_exports:
+        - ${{ pin_subpackage('librgmin', upper_bound='x.x') }}
+      script:
+        - if: unix
+          then:
+            - bash "$RECIPE_DIR/build-librgmin.sh"
+        - if: win
+          then:
+            - 'call "%RECIPE_DIR%\build-librgmin.bat"'
+    requirements:
+      build:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('rust') }}
+        - cargo-c >=0.10.17
+        - cargo-auditable
+        - cargo-bundle-licenses
+        - python
+        - if: unix
+          then: pkg-config
+      # The interpreter is a build tool. Do not run-export it onto the library.
+      ignore_run_exports:
+        from_package:
+          - python
+    tests:
+      - package_contents:
+          files:
+            - if: linux
+              then:
+                - lib/librgmin.so
+                - include/rgmin.h
+                - include/xts.h
+                - include/dlpack/dlpack.h
+                - include/rgmin/optimize.hpp
+                - include/xts/optimize.hpp
+                - include/rgbind/rgbind.hpp
+                - lib/pkgconfig/rgmin.pc
+                - lib/pkgconfig/xtsci-optimize.pc
+            - if: osx
+              then:
+                - lib/librgmin.dylib
+                - include/rgmin.h
+                - include/xts.h
+                - include/dlpack/dlpack.h
+                - include/rgmin/optimize.hpp
+                - include/xts/optimize.hpp
+                - include/rgbind/rgbind.hpp
+                - lib/pkgconfig/rgmin.pc
+                - lib/pkgconfig/xtsci-optimize.pc
+            - if: win
+              then:
+                - Library/bin/rgmin.dll
+                - Library/lib/rgmin.lib
+                - Library/include/rgmin.h
+                - Library/include/xts.h
+                - Library/include/dlpack/dlpack.h
+                - Library/include/rgmin/optimize.hpp
+                - Library/include/xts/optimize.hpp
+                - Library/include/rgbind/rgbind.hpp
+                - Library/lib/pkgconfig/rgmin.pc
+                - Library/lib/pkgconfig/xtsci-optimize.pc
+      - if: unix and (build_platform == target_platform)
+        then:
+          - script:
+              - bash smoke_install.sh
+            files:
+              recipe:
+                - smoke_install.sh
+            requirements:
+              build:
+                - ${{ compiler('c') }}
+                - ${{ stdlib('c') }}
+                - ${{ compiler('cxx') }}
+              run:
+                - pkg-config
+    about:
+      homepage: https://github.com/OmniPotentRPC/rgmin
+      summary: Local minimization C ABI for L-BFGS, nonlinear CG, Newton and FIRE
+      description: |
+        librgmin is the shared C library built from the rgmin crate with
+        cargo-c and the capi feature. The pkg-config name is rgmin.
+        xtsci-optimize.pc is the same link line under the name current eOn
+        still passes to dependency(). Headers include rgmin.h, the xts.h
+        compatibility aliases, and the C++ wrappers. The Python module is
+        the separate rgmin package and does not link this library.
+      license: MIT AND Apache-2.0
+      license_file:
+        - LICENSE
+        - include/dlpack/LICENSE
+        - THIRDPARTY.yml
+      documentation: https://omnipotentrpc.github.io/rgmin/
+      repository: https://github.com/OmniPotentRPC/rgmin
+    extra:
+      recipe-maintainers:
+        - HaoZeke
+
+  - package:
+      name: rgmin
+    build:
+      number: 0
+      # pyproject.toml requires-python >= 3.10
+      skip: match(python, "<3.10")
+      script:
+        - if: unix
+          then:
+            - bash "$RECIPE_DIR/build-rgmin.sh"
+        - if: win
+          then:
+            - 'call "%RECIPE_DIR%\build-rgmin.bat"'
+    requirements:
+      build:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - ${{ compiler('rust') }}
+        - cmake >=3.15
+        - ninja
+        - cargo-bundle-licenses
+        - if: build_platform != target_platform
+          then:
+            - python
+            - cross-python_${{ target_platform }}
+            - numpy
+      host:
+        - python
+        - pip
+        # pyproject build-system requires, used with --no-build-isolation.
+        - nanobind >=3.1
+        - scikit-build-core >=1.1
+        - numpy
+        # Matches the corrosion v0.6.1 pin removed from CMakeLists.txt.
+        - corrosion 0.6.1
+      run:
+        - python
+        - numpy >=1.24
+    tests:
+      - if: build_platform == target_platform
+        then:
+          - python:
+              imports:
+                - rgmin
+                - rgmin._core
+              pip_check: true
+          - script:
+              - python smoke_api.py
+            files:
+              recipe:
+                - smoke_api.py
+    about:
+      homepage: https://github.com/OmniPotentRPC/rgmin
+      summary: Free-threaded geometry optimizer
+      description: |
+        rgmin is the nanobind package published on PyPI. It builds the Rust
+        static library with the capi feature and exposes rgmin._core plus
+        rgmin.minimize. ASE is not required to import the package. The shared
+        library and pkg-config file live in librgmin; this package does not
+        link them. The maturin tree under python/ is a different binding and
+        is not packaged.
+      license: MIT AND Apache-2.0
+      license_file:
+        - LICENSE
+        - include/dlpack/LICENSE
+        - THIRDPARTY.yml
+      documentation: https://omnipotentrpc.github.io/rgmin/
+      repository: https://github.com/OmniPotentRPC/rgmin
+    extra:
+      recipe-maintainers:
+        - HaoZeke
+
+extra:
+  recipe-maintainers:
+    - HaoZeke
