@@ -158,5 +158,5 @@ about:
 
 extra:
   feedstock-name: rgsaddle
-  # Add the GitHub login that will maintain the feedstock before opening a pull request.
-  recipe-maintainers: []
+  recipe-maintainers:
+    - HaoZeke
