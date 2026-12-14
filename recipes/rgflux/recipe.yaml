@@ -1,0 +1,77 @@
+schema_version: 1
+
+context:
+  name: librgflux
+  version: "1.0.0"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/OmniPotentRPC/rgflux/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: af0894dd89bca4d3149c92449c20e1874d04ec63168cab3fc7531394fe13dc82
+
+build:
+  number: 0
+  skip: win
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - cargo rustc --lib --release --locked --features capi --crate-type cdylib
+    - mkdir -p "$PREFIX/lib/pkgconfig" "$PREFIX/include"
+    - cp include/rgflux.h "$PREFIX/include/"
+    - if: linux
+      then: cp target/release/librgflux.so "$PREFIX/lib/"
+    - if: osx
+      then:
+        - cp target/release/librgflux.dylib "$PREFIX/lib/"
+        - install_name_tool -id "@rpath/librgflux.dylib" "$PREFIX/lib/librgflux.dylib"
+    - |
+      cat > "$PREFIX/lib/pkgconfig/rgflux.pc" <<PC
+      prefix=${PREFIX}
+      libdir=\${prefix}/lib
+      includedir=\${prefix}/include
+
+      Name: rgflux
+      Description: Rare-event kinetics C ABI (PAFI, OH-TST, hyperplane sampling)
+      Version: ${{ version }}
+      Libs: -L\${libdir} -lrgflux
+      Cflags: -I\${includedir}
+      PC
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('rust') }}
+    - cargo-bundle-licenses
+    - pkg-config
+  run_exports:
+    - ${{ pin_subpackage('librgflux', upper_bound='x.x') }}
+
+tests:
+  - package_contents:
+      include:
+        - rgflux.h
+      lib:
+        - rgflux
+      files:
+        - lib/pkgconfig/rgflux.pc
+  - script:
+      - test "$(pkg-config --modversion rgflux)" = "${{ version }}"
+    requirements:
+      run:
+        - pkg-config
+
+about:
+  homepage: https://github.com/OmniPotentRPC/rgflux
+  repository: https://github.com/OmniPotentRPC/rgflux
+  summary: Rare-event kinetics over rgsaddle and rgmin (PAFI, OH-TST, hyperplane sampling, FFS)
+  license: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+
+extra:
+  recipe-maintainers:
+    - HaoZeke
