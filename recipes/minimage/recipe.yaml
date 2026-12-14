@@ -1,0 +1,71 @@
+schema_version: 1
+
+context:
+  name: minimage
+  version: "0.3.3"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/lode-org/minimage/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: 9e086dce3f7a7c67b73f5c997e20a7c49d0ac1925452c5c7f11aa21d7352016e
+
+build:
+  number: 0
+  skip: win
+  script:
+    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+    - meson setup build --buildtype=release --prefix="$PREFIX" --libdir=lib -Dwith_tests=false -Dwith_examples=false
+    - meson install -C build
+    - rm -f "$PREFIX/lib/libminimage.a"
+    - if: osx
+      then: install_name_tool -id "@rpath/libminimage.dylib" "$PREFIX/lib/libminimage.dylib"
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('rust') }}
+    - cargo-bundle-licenses
+    - meson >=1.2
+    - ninja
+    - pkg-config
+    - python
+  ignore_run_exports:
+    from_package:
+      - python
+  run_exports:
+    - ${{ pin_subpackage('minimage', upper_bound='x.x') }}
+
+tests:
+  - package_contents:
+      include:
+        - minimage.h
+        - minimage.hpp
+        - minimage_abi.hpp
+      lib:
+        - minimage
+      files:
+        - lib/pkgconfig/minimage.pc
+  - script:
+      - test "$(pkg-config --modversion minimage)" = "${{ version }}"
+    requirements:
+      run:
+        - pkg-config
+
+about:
+  homepage: https://lode-org.github.io/minimage/
+  repository: https://github.com/lode-org/minimage
+  documentation: https://lode-org.github.io/minimage/
+  summary: Minimum-image convention for periodic parallelepiped cells
+  license: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+
+extra:
+  recipe-maintainers:
+    - HaoZeke
