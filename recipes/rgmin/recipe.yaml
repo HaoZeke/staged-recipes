@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "0.10.0"
+  version: "1.1.2"
 
 recipe:
   name: rgmin
@@ -9,11 +9,14 @@ recipe:
 
 source:
   url: https://github.com/OmniPotentRPC/rgmin/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: b14b3951f1fca035e1929d860e9acf27d72c12ab081343ebf06703b0ba2ef251
+  sha256: 5f2d88211d69bfdef12b77d5bec2f35eb439a341f0827f0373e34b85af7888d3
   # CMakeLists.txt fetches corrosion v0.6.1. Use the conda-forge package,
   # which is that tag, instead of cloning during the build.
   patches:
     - 0001-use-installed-corrosion.patch
+
+build:
+  number: 0
 
 outputs:
   - package:
@@ -116,7 +119,7 @@ outputs:
         - LICENSE
         - include/dlpack/LICENSE
         - THIRDPARTY.yml
-      documentation: https://omnipotentrpc.github.io/rgmin/
+      documentation: https://rgmin.rgoswami.me/
       repository: https://github.com/OmniPotentRPC/rgmin
 
   - package:
@@ -186,7 +189,7 @@ outputs:
         - LICENSE
         - include/dlpack/LICENSE
         - THIRDPARTY.yml
-      documentation: https://omnipotentrpc.github.io/rgmin/
+      documentation: https://rgmin.rgoswami.me/
       repository: https://github.com/OmniPotentRPC/rgmin
 
 extra:
